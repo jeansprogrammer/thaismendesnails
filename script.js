@@ -10,6 +10,18 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const fmt = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dur = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}` : `${m} min`;
 
+const COOKIE = 'tm_cliente';
+const getCookie = name => {
+  const m = document.cookie.split('; ').find(c => c.startsWith(name + '='));
+  return m ? decodeURIComponent(m.slice(name.length + 1)) : null;
+};
+const setCookie = (name, value, days = 180) => {
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${days * 86400}; path=/; SameSite=Lax${secure}`;
+};
+const delCookie = name => { document.cookie = `${name}=; max-age=0; path=/; SameSite=Lax`; };
+const loadCliente = () => { try { return JSON.parse(getCookie(COOKIE)) || null; } catch (_) { return null; } };
+
 /* ============ API ============ */
 async function api(path, opts = {}) {
   const r = await fetch('/api' + path, {
@@ -241,6 +253,13 @@ function initBooking() {
   });
   $('#nome').addEventListener('input', renderSum);
 
+  const salvo = loadCliente();
+  if (salvo) {
+    $('#nome').value = salvo.nome || '';
+    $('#tel').value = salvo.tel || '';
+  }
+  $('#lembrar').checked = salvo ? true : $('#lembrar').checked;
+
   /* Resumo */
   function renderSum() {
     $('#sumList').innerHTML = st.sel.size
@@ -271,6 +290,9 @@ function initBooking() {
       renderSum();
       return;
     }
+
+    if ($('#lembrar').checked) setCookie(COOKIE, JSON.stringify({ nome, tel: $('#tel').value }));
+    else delCookie(COOKIE);
 
     if (CONFIG.webhook) {
       try { await fetch(CONFIG.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); }
