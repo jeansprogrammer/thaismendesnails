@@ -115,10 +115,13 @@ header{position:sticky;top:0;z-index:50;background:rgba(251,247,242,.88);backdro
 
 /* Footer */
 footer{background:var(--brown);color:var(--cream);padding:4rem 0 2rem;text-align:center}
-footer img{height:130px;margin:0 auto 2rem}
-footer .links{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;font-size:.85rem;letter-spacing:.1em}
+footer .wrap > img{height:130px;margin:0 auto 2rem}
+footer .links{display:flex;gap:1.5rem 2rem;justify-content:center;align-items:center;flex-wrap:wrap;font-size:.85rem;letter-spacing:.1em}
+footer .links > *{display:inline-flex;align-items:center;gap:.6rem}
+footer .links .ico-s{margin:0;flex-shrink:0}
 footer a{color:var(--rose)}
 footer small{display:block;margin-top:2.5rem;opacity:.55;font-size:.75rem}
+
 
 /* Agendamento */
 .book{padding:2.5rem 0 5rem}
