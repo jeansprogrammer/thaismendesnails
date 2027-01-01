@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel · Thaís Mendes Nails</title>
@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="admin.webmanifest">
 <style>
 :root{
   --cream:#EFE3D4; --rose:#DBBAA5; --taupe:#9D7D62; --brown:#593D29; --gold:#B89E5D;
@@ -879,5 +880,6 @@ $('#msgList').addEventListener('click',async e=>{
 function renderAll(){renderAgenda();renderSvc();renderHor();}
 if(TOKEN)enter().catch(()=>{$('#app').hidden=true;$('#login').hidden=false;});
 </script>
+<script src="admin-push.js"></script>
 </body>
 </html>

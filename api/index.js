@@ -1,6 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { publicKey, subscribe, notifyNew, dailySummary } from '../lib/push.js';
 
 const sql = neon(process.env.DATABASE_URL);
 const TZ = 'America/Recife';
@@ -24,6 +25,8 @@ function auth(req) {
   try { return jwt.verify(token, process.env.JWT_SECRET); }
   catch { return bad('Não autorizado', 401); }
 }
+
+const isAdmin = req => { try { auth(req); return true; } catch { return false; } };
 
 /* ---------- Login ---------- */
 async function login({ email, senha }) {
@@ -278,7 +281,20 @@ export default async function handler(req, res) {
     if (m === 'POST' && path === '/api/login') r = await login(body);
     else if (m === 'GET' && path === '/api/servicos') r = await listServices();
     else if (m === 'GET' && path === '/api/horarios-livres') r = await slotsRoute(q);
-    else if (m === 'POST' && path === '/api/agendamentos') r = await book(body);
+    else if (m === 'POST' && path === '/api/agendamentos') {
+      r = await book(body);
+      if (!isAdmin(req)) await notifyNew(r.id); // não avisa cadastro manual do painel
+    }
+    else if (m === 'GET' && path === '/api/push/chave') r = await priv(publicKey);
+    else if (m === 'POST' && path === '/api/push/inscrever') r = await priv(async () => {
+      if (!(await subscribe(body))) bad('Inscrição inválida');
+      return { ok: true };
+    });
+    else if (m === 'GET' && path === '/api/resumo-diario') {
+      const secret = process.env.CRON_SECRET;
+      if (!secret || req.headers.authorization !== `Bearer ${secret}`) bad('Não autorizado', 401);
+      r = await dailySummary();
+    }
     else if (m === 'PUT' && (id = path.match(/^\/api\/servicos\/([\w-]+)$/))) r = await priv(() => setPrice(id[1], body));
     else if (m === 'GET' && path === '/api/agenda') r = await priv(() => agenda(q));
     else if (m === 'PATCH' && (id = path.match(/^\/api\/agendamentos\/(\d+)$/))) r = await priv(() => setStatus(id[1], body));
